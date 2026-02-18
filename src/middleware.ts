@@ -1,4 +1,4 @@
-﻿import { createServerClient } from '@supabase/ssr'
+import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
@@ -26,10 +26,11 @@ export async function middleware(request: NextRequest) {
     const path = request.nextUrl.pathname
     const rol = perfil?.rol
     if (path.startsWith('/rrhh') && rol !== 'rrhh') return NextResponse.redirect(new URL('/', request.url))
-    if (path.startsWith('/encargado') && rol !== 'encargado' && rol !== 'rrhh') return NextResponse.redirect(new URL('/', request.url))
+    if (path.startsWith('/jefe') && rol !== 'jefe_turno' && rol !== 'rrhh') return NextResponse.redirect(new URL('/', request.url))
+    if (path.startsWith('/encargado') && rol !== 'encargado' && rol !== 'rrhh' && rol !== 'jefe_turno') return NextResponse.redirect(new URL('/', request.url))
     if (path === '/') {
-      const dest = { rrhh: '/rrhh', encargado: '/encargado', empleado: '/empleado' }[rol || ''] || '/login'
-      return NextResponse.redirect(new URL(dest, request.url))
+      const dest: Record<string, string> = { rrhh: '/rrhh', jefe_turno: '/encargado', encargado: '/encargado', empleado: '/empleado' }
+      return NextResponse.redirect(new URL(dest[rol || ''] || '/login', request.url))
     }
   }
   return supabaseResponse
